@@ -80,6 +80,11 @@ export default function BeforeAfterSlider({
         </div>
 
         <div
+          className="absolute top-4 left-4 z-20 rounded-full bg-black/60 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-white/90 backdrop-blur-sm pointer-events-none"
+        >
+          {dragHint}
+        </div>
+        <div
           className="absolute top-0 bottom-0 w-px bg-white/90 shadow-lg z-10 pointer-events-none"
           style={{ left: `${pct}%`, transform: 'translateX(-50%)' }}
         />

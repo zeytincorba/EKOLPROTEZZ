@@ -80,10 +80,16 @@ export default function LandingPage() {
           </div>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex flex-wrap items-center justify-end gap-x-5 lg:gap-x-7 gap-y-2 max-w-[70%] text-[10px] lg:text-[11px] uppercase tracking-[0.18em] font-medium text-off-white/85">
+          <div className="hidden md:flex flex-1 flex-wrap items-center justify-end gap-x-5 lg:gap-x-7 gap-y-2 text-[10px] lg:text-[11px] uppercase tracking-[0.18em] font-medium text-off-white/85">
             {navLinks.map(link => (
               <a key={link.name} href={link.href} className="hover:text-gold transition-colors">{link.name}</a>
             ))}
+            <a
+              href="/login"
+              className="px-4 py-2 rounded-full border border-gold/30 bg-gold/10 text-gold hover:bg-gold/20 transition-all text-[10px] font-bold uppercase tracking-widest"
+            >
+              Admin Login
+            </a>
             <button 
               onClick={cycleLang}
               className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-gold/50 transition-all text-[10px] font-bold uppercase tracking-widest"
@@ -118,38 +124,41 @@ export default function LandingPage() {
               {navLinks.map(link => (
                 <a key={link.name} href={link.href} onClick={() => setIsMenuOpen(false)} className="text-gold">{link.name}</a>
               ))}
+              <a href="/login" className="text-gold uppercase tracking-[0.2em] font-bold" onClick={() => setIsMenuOpen(false)}>
+                Admin Login
+              </a>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Hero Section */}
-      <section id="home" className="relative min-h-[100dvh] flex items-center justify-center overflow-hidden pt-[4.5rem] md:pt-20">
+      <section id="home" className="relative min-h-[100dvh] flex items-center justify-start overflow-hidden pt-[4.5rem] md:pt-20">
         <div
           className="absolute inset-0 bg-cover bg-center scale-105"
-          style={{ backgroundImage: "url('/assets/awards/about-hero.jpg')" }}
+          style={{ backgroundImage: "url('/assets/hero-banner.jpeg')" }}
         />
-        <div className="absolute inset-0 bg-charcoal/75" />
-        <div className="absolute inset-0 bg-gradient-to-b from-charcoal/90 via-charcoal/40 to-charcoal" />
+        <div className="absolute inset-0 bg-charcoal/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-charcoal/90 via-charcoal/35 to-transparent" />
 
-        <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-6 text-center">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="w-full lg:w-1/2 max-w-xl text-left lg:pl-8 xl:pl-12">
             <p className="text-gold text-[11px] font-semibold uppercase tracking-[0.35em] mb-6">Ekol Protez · Afyonkarahisar</p>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 leading-[1.08] tracking-tight text-off-white">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 leading-[1.02] tracking-tight text-off-white">
               {t.hero.title}
             </h1>
-            <p className="text-off-white/65 text-lg md:text-xl mb-10 max-w-xl mx-auto leading-relaxed">{t.hero.subtitle}</p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5">
+            <p className="text-off-white/75 text-base sm:text-lg md:text-xl mb-10 leading-relaxed">{t.hero.subtitle}</p>
+            <div className="flex flex-col sm:flex-row items-start justify-start gap-4 sm:gap-5">
               <a
                 href="#booking"
-                className="group relative inline-flex items-center justify-center gap-2 px-9 py-4 rounded-full bg-gold text-charcoal text-sm font-semibold uppercase tracking-[0.15em] shadow-lg shadow-black/20 transition-transform duration-300 hover:-translate-y-0.5"
+                className="group inline-flex items-center justify-center gap-2 px-10 py-4 rounded-full bg-gold text-charcoal text-sm font-semibold uppercase tracking-[0.15em] shadow-2xl shadow-black/20 transition-transform duration-300 hover:-translate-y-0.5"
               >
                 {t.hero.cta}
                 <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" />
               </a>
               <a
                 href="#transformations"
-                className="text-off-white/75 hover:text-gold text-sm font-medium uppercase tracking-[0.12em] border-b border-white/25 hover:border-gold/60 pb-0.5 transition-colors"
+                className="text-off-white/70 hover:text-gold text-sm font-semibold uppercase tracking-[0.12em] border-b border-white/20 hover:border-gold/60 pb-0.5 transition-colors"
               >
                 {t.nav.transformations}
               </a>
@@ -306,28 +315,35 @@ export default function LandingPage() {
 
       <TransformationSection lang={lang} copy={t.gallery} />
 
-      {/* Testimonials Section */}
-      <section className="py-20 md:py-28 bg-white/[0.02] border-t border-white/[0.04]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-          <SectionHeading eyebrow={t.testimonials.eyebrow} title={t.testimonials.title} />
+      {/* Testimonials Cover Section */}
+      <section className="relative overflow-hidden py-24 md:py-28">
+        <div className="absolute inset-0 bg-gradient-to-r from-charcoal/95 via-charcoal/80 to-charcoal/95" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(248,217,107,0.12),_transparent_18%),radial-gradient(circle_at_bottom_right,_rgba(255,255,255,0.06),_transparent_18%)]" />
+        <div className="relative max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto text-center mb-16">
+            <p className="text-gold text-[11px] font-semibold uppercase tracking-[0.35em] mb-4">{t.testimonials.eyebrow}</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-off-white tracking-tight leading-tight">{t.testimonials.title}</h2>
+            <p className="mt-5 text-off-white/60 text-base md:text-lg leading-relaxed">Gerçek müşterilerimizin dönüşümleri ve güven dolu yorumları, Ekol Protez farkını anlatıyor.</p>
+          </div>
 
-          <div className="grid md:grid-cols-3 gap-5 md:gap-6">
+          <div className="grid gap-6 md:grid-cols-3">
             {t.testimonials.list.map((item, idx) => (
               <motion.div
                 key={idx}
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: idx * 0.06 }}
-                className="p-7 md:p-8 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-gold/20 transition-colors duration-300"
+                transition={{ delay: idx * 0.08, duration: 0.45 }}
+                className="relative overflow-hidden rounded-[2rem] border border-white/[0.08] bg-white/5 p-8 shadow-[0_30px_80px_-35px_rgba(0,0,0,0.8)] backdrop-blur-xl"
               >
-                <div className="flex gap-0.5 text-gold mb-5">
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold via-gold/80 to-gold/0 opacity-80" />
+                <div className="flex gap-2 text-gold mb-6">
                   {[...Array(item.rating)].map((_, i) => (
-                    <Star key={i} size={14} fill="currentColor" />
+                    <Star key={i} size={16} fill="currentColor" />
                   ))}
                 </div>
-                <p className="text-off-white/55 text-sm leading-relaxed mb-6">"{item.comment}"</p>
-                <div className="font-semibold text-gold/90 text-sm tracking-wide">{item.name}</div>
+                <p className="text-off-white/80 text-base leading-relaxed mb-8">“{item.comment}”</p>
+                <div className="text-off-white font-semibold text-lg">{item.name}</div>
               </motion.div>
             ))}
           </div>

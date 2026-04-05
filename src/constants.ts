@@ -59,9 +59,9 @@ export const TEAM = [
 /** Before/after pairs — files live in `public/transformations/` */
 /** JPEGs in `public/transformations/` — pairs: a/b, c/d, e/f (before / after) */
 export const TRANSFORMATIONS = [
-  { id: 1, before: "/transformations/tranformation_a.jpg", after: "/transformations/tranformation_b.jpg" },
-  { id: 2, before: "/transformations/tranformation_c.jpg", after: "/transformations/tranformation_d.jpg" },
-  { id: 3, before: "/transformations/tranformation_e.jpg", after: "/transformations/tranformation_f.jpg" }
+  { id: 1, before: "/transformations/transformation_a.jpeg", after: "/transformations/transformation_b.jpeg" },
+  { id: 2, before: "/transformations/transformation_c.jpeg", after: "/transformations/transformation_d.jpeg" },
+  { id: 3, before: "/transformations/transformation_e.jpeg", after: "/transformations/transformation_f.jpeg" }
 ] as const;
 
 export const TRANSLATIONS = {

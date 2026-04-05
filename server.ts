@@ -15,20 +15,26 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL || "";
 const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || "";
 const resendApiKey = process.env.RESEND_API_KEY || "";
 
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-const resend = new Resend(resendApiKey);
+const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+const isResendConfigured = Boolean(resendApiKey);
+
+const supabase = isSupabaseConfigured ? createClient(supabaseUrl, supabaseAnonKey) : null;
+const resend = isResendConfigured ? new Resend(resendApiKey) : null;
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json());
 
   // API: Process Reminders
   // This endpoint can be called by a cron job every hour
   app.post("/api/process-reminders", async (req, res) => {
-    if (!resendApiKey) {
-      return res.status(500).json({ error: "Resend API key not configured" });
+    if (!isSupabaseConfigured || !supabase) {
+      return res.status(503).json({ error: "Supabase is not configured for reminders" });
+    }
+    if (!isResendConfigured || !resend) {
+      return res.status(503).json({ error: "Resend API key is not configured for reminders" });
     }
 
     try {
@@ -99,8 +105,9 @@ async function startServer() {
   app.post("/api/send-confirmation", async (req, res) => {
     const { email, name, barber, service, date, time } = req.body;
     
-    if (!resendApiKey) {
-      return res.status(500).json({ error: "Resend API key not configured" });
+    if (!isResendConfigured || !resend) {
+      console.warn('Resend API key is missing. Confirmation email will not be sent.');
+      return res.json({ success: true, warning: 'Email service not configured; booking saved without confirmation email.' });
     }
 
     try {
@@ -150,20 +157,26 @@ async function startServer() {
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
-    
-    // Simple background task: Check for reminders every hour
-    setInterval(async () => {
-      console.log("Running automated reminder check...");
-      try {
-        const response = await fetch(`http://localhost:${PORT}/api/process-reminders`, {
-          method: "POST",
-        });
-        const data = await response.json();
-        console.log("Reminder check completed:", data);
-      } catch (err) {
-        console.error("Background reminder check failed:", err);
-      }
-    }, 60 * 60 * 1000); // Every hour
+
+    if (process.env.NODE_ENV === "production" && isSupabaseConfigured && isResendConfigured) {
+      // Simple background task: Check for reminders every hour
+      setInterval(async () => {
+        console.log("Running automated reminder check...");
+        try {
+          const response = await fetch(`http://localhost:${PORT}/api/process-reminders`, {
+            method: "POST",
+          });
+          const data = await response.json();
+          console.log("Reminder check completed:", data);
+        } catch (err) {
+          console.error("Background reminder check failed:", err);
+        }
+      }, 60 * 60 * 1000); // Every hour
+    } else if (process.env.NODE_ENV !== "production") {
+      console.log("Skipping automated reminder check in development mode.");
+    } else {
+      console.log("Skipping automated reminder check because Supabase or Resend is not configured.");
+    }
   });
 }
 

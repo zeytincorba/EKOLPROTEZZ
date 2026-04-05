@@ -12,6 +12,16 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
   const [step, setStep] = useState(1);
   const t = TRANSLATIONS[lang].bookingSystem;
   const common = TRANSLATIONS[lang].common;
+
+  const getFriendlyErrorMessage = (error: any) => {
+    const message = error?.message || '';
+    if (/api.*key|invalid.*api|invalid.*key/i.test(message)) {
+      return lang === 'tr'
+        ? 'Sistem yapılandırmasında bir sorun var. Lütfen daha sonra tekrar deneyin veya WhatsApp üzerinden bize ulaşın: +90 544 452 71 05.'
+        : 'There is a problem with the service configuration. Please try again later or contact us via WhatsApp: +90 544 452 71 05.';
+    }
+    return message || (lang === 'tr' ? 'Randevu kaydedilemedi. Lütfen tekrar deneyin.' : 'Failed to save booking. Please try again.');
+  };
   
   const SERVICES = [
     { id: 'haircut', title: TRANSLATIONS[lang].services.list[0].title, icon: <Scissors size={20} />, duration: '30m' },
@@ -65,7 +75,7 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
 
     try {
       const { error: dbError } = await supabase
-        .from('orders')
+        .from('bookings')
         .insert([
           {
             barber: formData.barber,
@@ -75,7 +85,8 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
             customer_name: formData.name,
             customer_phone: formData.phone,
             customer_email: formData.email,
-            status: 'pending'
+            status: 'pending',
+            reminder_sent: false
           }
         ]);
 
@@ -104,7 +115,7 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
       setStep(5);
     } catch (err: any) {
       console.error('Booking Error:', err);
-      setError(err.message || (lang === 'tr' ? 'Randevu kaydedilemedi. Lütfen tekrar deneyin.' : 'Failed to save booking. Please try again.'));
+      setError(getFriendlyErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }

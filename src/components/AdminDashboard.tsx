@@ -34,6 +34,7 @@ interface Booking {
 
 export default function AdminDashboard() {
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [latestBooking, setLatestBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'pending' | 'confirmed' | 'cancelled'>('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -43,6 +44,23 @@ export default function AdminDashboard() {
   useEffect(() => {
     checkUser();
     fetchBookings();
+
+    if (!supabase) return;
+
+    const channel = supabase
+      .channel('booking-changes')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bookings' }, (payload) => {
+        const newBooking = payload.new as Booking;
+        setBookings(prev => [newBooking, ...prev]);
+        setLatestBooking(newBooking);
+      })
+      .subscribe();
+
+    return () => {
+      if (supabase && channel) {
+        supabase.removeChannel(channel);
+      }
+    };
   }, []);
 
   const checkUser = async () => {
@@ -200,6 +218,31 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
+        {latestBooking && (
+          <div className="mb-8 bg-white/[0.02] border border-white/10 rounded-3xl p-6">
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <div>
+                <div className="text-xs uppercase tracking-[0.26em] text-off-white/50">Latest booking</div>
+                <div className="text-xl font-serif font-bold text-gold">{latestBooking.customer_name}</div>
+              </div>
+              <div className="rounded-full bg-gold/10 text-gold px-4 py-2 text-xs uppercase tracking-[0.24em] font-semibold">New</div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.24em] text-off-white/50">Service</div>
+                <div className="text-sm text-off-white">{latestBooking.service}</div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.24em] text-off-white/50">Appointment</div>
+                <div className="text-sm text-off-white">{latestBooking.appointment_date} · {latestBooking.appointment_time}</div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.24em] text-off-white/50">Email</div>
+                <div className="text-sm text-off-white">{latestBooking.customer_email}</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Bookings List */}
         {error && (

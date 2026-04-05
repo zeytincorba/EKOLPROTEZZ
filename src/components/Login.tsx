@@ -4,6 +4,13 @@ import { motion } from 'motion/react';
 import { Mail, Lock, LogIn } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+const getAuthErrorMessage = (message: string) => {
+  if (/api.*key|invalid.*key|invalid.*api|missing.*key/i.test(message)) {
+    return 'Supabase API key is invalid or missing. Please check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.';
+  }
+  return message;
+};
+
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,7 +35,7 @@ export default function Login() {
     });
 
     if (authError) {
-      setError(authError.message);
+      setError(getAuthErrorMessage(authError.message));
       setLoading(false);
     } else {
       navigate('/admin');
@@ -72,8 +79,13 @@ export default function Login() {
           </div>
 
           {error && (
-            <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs text-center">
-              {error}
+            <div className="space-y-3">
+              <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs text-center">
+                {error}
+              </div>
+              <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-[11px] text-off-white/70">
+                Need help? Add your Supabase credentials to <span className="font-semibold text-off-white">.env</span> in the project root with <span className="font-semibold text-gold">VITE_SUPABASE_URL</span> and <span className="font-semibold text-gold">VITE_SUPABASE_ANON_KEY</span>.
+              </div>
             </div>
           )}
 

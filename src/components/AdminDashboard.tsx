@@ -1,19 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { authClient, dbClient } from '../lib/cloudbase';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Calendar, 
-  Clock, 
-  User, 
-  Phone, 
-  Mail, 
-  CheckCircle2, 
-  XCircle, 
-  Clock3, 
-  LogOut, 
-  Search, 
-  Filter, 
-  Trash2, 
+import {
+  Calendar,
+  Clock,
+  User,
+  Phone,
+  Mail,
+  CheckCircle2,
+  XCircle,
+  Clock3,
+  LogOut,
+  Search,
+  Trash2,
   RefreshCw,
   Bell
 } from 'lucide-react';
@@ -21,7 +20,7 @@ import { useNavigate } from 'react-router-dom';
 
 interface Booking {
   id: string;
-  created_at: string;
+  created_at?: string;
   service: string;
   appointment_date: string;
   appointment_time: string;
@@ -44,89 +43,71 @@ export default function AdminDashboard() {
   useEffect(() => {
     checkUser();
     fetchBookings();
-
-    if (!supabase) return;
-
-    const channel = supabase
-      .channel('booking-changes')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bookings' }, (payload) => {
-        const newBooking = payload.new as Booking;
-        setBookings(prev => [newBooking, ...prev]);
-        setLatestBooking(newBooking);
-      })
-      .subscribe();
-
-    return () => {
-      if (supabase && channel) {
-        supabase.removeChannel(channel);
-      }
-    };
   }, []);
 
   const checkUser = async () => {
-    if (!supabase) return;
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
+    if (!authClient) {
+      navigate('/login');
+      return;
+    }
+
+    try {
+      const result = await authClient.getSession();
+      if (!result?.data?.session) {
+        navigate('/login');
+      }
+    } catch {
       navigate('/login');
     }
   };
 
   const fetchBookings = async () => {
     setLoading(true);
-    if (!supabase) {
-      setError('Supabase not configured.');
+    if (!dbClient) {
+      setError('CloudBase database is not configured.');
       setLoading(false);
       return;
     }
 
     try {
-      const { data, error: dbError } = await supabase
-        .from('bookings')
-        .select('*')
-        .order('appointment_date', { ascending: false });
-
-      if (dbError) throw dbError;
-      setBookings(data || []);
+      const result = await dbClient.collection('bookings').orderBy('appointment_date', 'desc').get();
+      setBookings((result as any).data || []);
     } catch (err: any) {
-      setError(err.message);
+      setError(err?.message || 'Failed to load bookings.');
     } finally {
       setLoading(false);
     }
   };
 
   const updateStatus = async (id: string, status: 'confirmed' | 'cancelled') => {
-    if (!supabase) return;
-    try {
-      const { error: dbError } = await supabase
-        .from('bookings')
-        .update({ status })
-        .eq('id', id);
+    if (!dbClient) return;
 
-      if (dbError) throw dbError;
-      setBookings(prev => prev.map(b => b.id === id ? { ...b, status } : b));
+    try {
+      await dbClient.collection('bookings').doc(id).update({ status });
+      setBookings(prev => prev.map(b => (b.id === id ? { ...b, status } : b)));
     } catch (err: any) {
-      setError(err.message);
+      setError(err?.message || 'Failed to update booking status.');
     }
   };
 
   const deleteBooking = async (id: string) => {
-    if (!supabase || !window.confirm('Are you sure you want to delete this booking?')) return;
-    try {
-      const { error: dbError } = await supabase
-        .from('bookings')
-        .delete()
-        .eq('id', id);
+    if (!dbClient || !window.confirm('Are you sure you want to delete this booking?')) return;
 
-      if (dbError) throw dbError;
+    try {
+      await dbClient.collection('bookings').doc(id).remove();
       setBookings(prev => prev.filter(b => b.id !== id));
     } catch (err: any) {
-      setError(err.message);
+      setError(err?.message || 'Failed to delete booking.');
     }
   };
 
   const handleLogout = async () => {
-    if (!supabase) return;
-    await supabase.auth.signOut();
+    if (!authClient) {
+      navigate('/login');
+      return;
+    }
+
+    await authClient.signOut();
     navigate('/login');
   };
 

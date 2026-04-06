@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Calendar, Clock, User, Phone, Mail, ChevronRight, ChevronLeft, CheckCircle2, Scissors, Sparkles, Star } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { dbClient, tcbApp } from '../lib/cloudbase';
 import { TRANSLATIONS, TEAM } from '../constants';
 
 interface BookingSystemProps {
@@ -56,8 +56,8 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     setError('');
-    
-    if (!supabase) {
+
+    if (!dbClient) {
       const whatsappMessage = `${t.whatsapp.message}%0A%0A` +
         `${t.whatsapp.specialist}: ${formData.barber}%0A` +
         `${t.whatsapp.service}: ${formData.service}%0A` +
@@ -65,7 +65,7 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
         `${t.whatsapp.time}: ${formData.time}%0A` +
         `${t.whatsapp.name}: ${formData.name}%0A` +
         `${t.whatsapp.phone}: ${formData.phone}`;
-      
+
       window.open(`https://wa.me/905444527105?text=${whatsappMessage}`, '_blank');
       setIsSuccess(true);
       setStep(5);
@@ -74,43 +74,42 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
     }
 
     try {
-      const { error: dbError } = await supabase
-        .from('bookings')
-        .insert([
-          {
-            barber: formData.barber,
-            service: formData.service,
-            appointment_date: formData.date,
-            appointment_time: formData.time,
-            customer_name: formData.name,
-            customer_phone: formData.phone,
-            customer_email: formData.email,
-            status: 'pending',
-            reminder_sent: false
-          }
-        ]);
+      const bookingData = {
+        barber: formData.barber,
+        service: formData.service,
+        appointment_date: formData.date,
+        appointment_time: formData.time,
+        customer_name: formData.name,
+        customer_phone: formData.phone,
+        customer_email: formData.email,
+        status: 'pending',
+        reminder_sent: false,
+      };
 
-      if (dbError) throw dbError;
-      
-      // Trigger confirmation email via server
-      try {
-        await fetch('/api/send-confirmation', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: formData.email,
-            name: formData.name,
-            barber: formData.barber,
-            service: formData.service,
-            date: formData.date,
-            time: formData.time,
-            lang
-          })
-        });
-      } catch (emailErr) {
-        console.warn('Could not send confirmation email:', emailErr);
+      const insertResult = await dbClient.collection('bookings').add(bookingData);
+      if (!insertResult || !(insertResult as any).id) {
+        throw new Error('Booking insertion failed.');
       }
-      
+
+      if (tcbApp) {
+        try {
+          await tcbApp.callFunction({
+            name: 'sendConfirmation',
+            data: {
+              email: formData.email,
+              name: formData.name,
+              barber: formData.barber,
+              service: formData.service,
+              date: formData.date,
+              time: formData.time,
+              lang,
+            },
+          });
+        } catch (emailErr) {
+          console.warn('Could not send confirmation email:', emailErr);
+        }
+      }
+
       setIsSuccess(true);
       setStep(5);
     } catch (err: any) {

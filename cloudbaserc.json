@@ -1,0 +1,29 @@
+{
+  "envId": "ekolprotez-20035563",
+  "framework": {
+    "name": "custom",
+    "path": "./",
+    "buildCommand": "npm install && npm run build",
+    "outputPath": "./dist"
+  },
+  "functions": [
+    {
+      "name": "sendConfirmation",
+      "path": "cloudfunctions/sendConfirmation"
+    },
+    {
+      "name": "processReminders",
+      "path": "cloudfunctions/processReminders"
+    },
+    {
+      "name": "uploadToCos",
+      "path": "cloudfunctions/uploadToCos"
+    }
+  ],
+  "hosting": [
+    {
+      "name": "web",
+      "path": "dist"
+    }
+  ]
+}

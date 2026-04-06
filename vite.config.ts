@@ -26,7 +26,7 @@ export default defineConfig(({mode}) => {
           manualChunks: {
             'vendor': ['react', 'react-dom', 'react-router-dom'],
             'ui': ['lucide-react', 'motion'],
-            'services': ['@google/genai', '@supabase/supabase-js', 'resend'],
+            'services': ['@google/genai', '@cloudbase/js-sdk'],
           },
         },
       },

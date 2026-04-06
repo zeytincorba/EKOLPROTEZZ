@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './components/LandingPage';
 import Login from './components/Login';
+import Register from './components/Register';
 import AdminDashboard from './components/AdminDashboard';
-import { supabase } from './lib/supabase';
+import { authClient } from './lib/cloudbase';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -11,21 +12,31 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!supabase) {
+    if (!authClient) {
       setLoading(false);
       return;
     }
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+    let unsubscribeFn: (() => void) | undefined;
+
+    authClient
+      .getSession()
+      .then((result: any) => {
+        setSession(result?.data?.session || null);
+      })
+      .catch(() => {
+        setSession(null);
+      })
+      .finally(() => setLoading(false));
+
+    const subscription = authClient.onAuthStateChange((event: any, session: any) => {
+      setSession(session || null);
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
+    unsubscribeFn = subscription?.data?.subscription?.unsubscribe;
 
-    return () => subscription.unsubscribe();
+    return () => unsubscribeFn?.();
   }, []);
 
   if (loading) {
@@ -49,15 +60,15 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
-        <Route 
-          path="/admin" 
+        <Route path="/register" element={<Register />} />
+        <Route
+          path="/admin"
           element={
             <ProtectedRoute>
               <AdminDashboard />
             </ProtectedRoute>
-          } 
+          }
         />
-        {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

@@ -18,6 +18,7 @@ import {
   Music,
   Mail
 } from 'lucide-react';
+import { testCloudbaseConnection } from '../lib/cloudbase';
 import { TRANSLATIONS, TEAM } from '../constants';
 import BookingSystem from './BookingSystem';
 import CookieConsent from './CookieConsent';
@@ -27,6 +28,9 @@ import SectionHeading from './SectionHeading';
 export default function LandingPage() {
   const [lang, setLang] = useState<'tr' | 'en' | 'de' | 'fr' | 'ar'>('tr');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [testingConnection, setTestingConnection] = useState(false);
+  const [testStatus, setTestStatus] = useState<'success' | 'error' | ''>('');
+  const [testMessage, setTestMessage] = useState('');
   const t = TRANSLATIONS[lang];
 
   const languages = [
@@ -41,6 +45,21 @@ export default function LandingPage() {
     const currentIndex = languages.findIndex(l => l.code === lang);
     const nextIndex = (currentIndex + 1) % languages.length;
     setLang(languages[nextIndex].code as any);
+  };
+
+  // Helper function to get translated team member description
+  const getTeamMemberDescription = (memberName: string, fallbackDescription: string) => {
+    const nameToKeyMap: { [key: string]: string } = {
+      "Ali Ardıç": "ali_description",
+      "Mehmet Derin": "mehmet_description", 
+      "İsmail Ardıç": "ismail_description",
+      "Özge Koç": "ozge_description",
+      "Ömer Yağıcı": "omer_description",
+      "Hasan Kılıçsal": "hasan_description"
+    };
+    
+    const key = nameToKeyMap[memberName];
+    return key ? t.team[key] : fallbackDescription; // fallback to hardcoded if key not found
   };
 
   const navLinks = [
@@ -164,6 +183,29 @@ export default function LandingPage() {
               </a>
             </div>
           </motion.div>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row items-start sm:items-center">
+            <button
+              type="button"
+              onClick={async () => {
+                setTestingConnection(true);
+                setTestStatus('');
+                setTestMessage('');
+                const result = await testCloudbaseConnection();
+                setTestStatus(result.ok ? 'success' : 'error');
+                setTestMessage(result.message);
+                setTestingConnection(false);
+              }}
+              disabled={testingConnection}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-8 py-4 text-sm font-semibold uppercase tracking-[0.15em] text-off-white transition hover:bg-white/10 disabled:opacity-50"
+            >
+              {testingConnection ? 'Testing...' : 'Test Connection'}
+            </button>
+            {testMessage && (
+              <div className={`rounded-3xl px-5 py-4 text-sm ${testStatus === 'success' ? 'border border-green-500/20 bg-green-500/10 text-green-200' : 'border border-red-500/20 bg-red-500/10 text-red-200'}`}>
+                {testMessage}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -183,8 +225,8 @@ export default function LandingPage() {
                 transition={{ duration: 4, repeat: Infinity }}
                 className="absolute -top-12 -left-12 bg-gradient-to-br from-gold to-gold/80 p-8 rounded-3xl shadow-2xl z-20 hidden md:block border-2 border-gold/50"
               >
-                <div className="text-xs font-bold text-charcoal uppercase tracking-widest mb-2">🏆 Award Winning</div>
-                <div className="text-lg font-serif font-bold text-charcoal">Master Specialist</div>
+                <div className="text-xs font-bold text-charcoal uppercase tracking-widest mb-2">🏆 {t.about.awardWinner}</div>
+                <div className="text-lg font-serif font-bold text-charcoal">{t.about.specialist}</div>
               </motion.div>
 
               {/* Main Image - Professional Award Photo */}
@@ -193,7 +235,7 @@ export default function LandingPage() {
                 <div className="aspect-[3/4] rounded-[3rem] overflow-hidden border-4 border-gold shadow-2xl shadow-gold/40 relative z-0">
                   <img 
                     src="/assets/team/team-best.jpg" 
-                    alt="Ali Ardıç - Award Winning Specialist" 
+                    alt={`Ali Ardıç - ${t.about.awardWinner} ${t.about.specialist}`} 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     referrerPolicy="no-referrer"
                     onError={(e) => {
@@ -226,8 +268,8 @@ export default function LandingPage() {
               <div className="inline-flex items-center gap-3 mb-6 px-6 py-3 bg-gradient-to-r from-gold/20 to-gold/10 border border-gold/50 rounded-full">
                 <span className="text-2xl">🏆</span>
                 <div>
-                  <div className="text-xs font-bold text-gold uppercase tracking-widest">Award Winning</div>
-                  <div className="text-[10px] text-off-white/60">Master Specialist</div>
+                  <div className="text-xs font-bold text-gold uppercase tracking-widest">{t.about.awardWinner}</div>
+                  <div className="text-[10px] text-off-white/60">{t.about.specialist}</div>
                 </div>
               </div>
 
@@ -238,7 +280,7 @@ export default function LandingPage() {
               </div>
 
               {/* Subtitle */}
-              <p className="text-off-white/40 text-sm uppercase tracking-widest font-bold mb-6">Ali Ardıç - Award Winning Specialist</p>
+              <p className="text-off-white/40 text-sm uppercase tracking-widest font-bold mb-6">Ali Ardıç - {t.about.awardWinner} {t.about.specialist}</p>
 
               {/* Main Description */}
               <p className="text-off-white/60 text-lg leading-relaxed mb-12 border-l-4 border-gold pl-6 italic">
@@ -254,8 +296,8 @@ export default function LandingPage() {
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold/30 to-gold/10 flex items-center justify-center text-gold mb-4 group-hover:scale-110 transition-transform">
                     <Award size={24} />
                   </div>
-                  <h4 className="font-bold text-gold mb-2 text-lg">International</h4>
-                  <p className="text-xs text-off-white/50">Award Winner</p>
+                  <h4 className="font-bold text-gold mb-2 text-lg">{t.about.internationalAward}</h4>
+                  <p className="text-xs text-off-white/50">{t.about.awardWinner}</p>
                 </motion.div>
 
                 <motion.div
@@ -265,8 +307,8 @@ export default function LandingPage() {
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold/30 to-gold/10 flex items-center justify-center text-gold mb-4 group-hover:scale-110 transition-transform">
                     <Star size={24} />
                   </div>
-                  <h4 className="font-bold text-gold mb-2 text-lg">10k+ Clients</h4>
-                  <p className="text-xs text-off-white/50">Trusted Excellence</p>
+                  <h4 className="font-bold text-gold mb-2 text-lg">{t.about.clientsCount}</h4>
+                  <p className="text-xs text-off-white/50">{t.about.trustedExcellence}</p>
                 </motion.div>
               </div>
 
@@ -276,7 +318,7 @@ export default function LandingPage() {
                 whileHover={{ scale: 1.05, boxShadow: "0 20px 40px rgba(255,215,0,0.4)" }}
                 className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-gold to-yellow-400 text-charcoal rounded-full font-bold uppercase tracking-widest text-sm shadow-lg hover:shadow-2xl transition-all group border-2 border-gold/80"
               >
-                <span>Learn More</span>
+                <span>{t.about.learnMore}</span>
                 <ChevronRight size={20} className="group-hover:translate-x-2 transition-transform" />
               </motion.a>
             </motion.div>
@@ -384,7 +426,7 @@ export default function LandingPage() {
                   <div className="w-full md:w-1/2 text-center md:text-left">
                     <h4 className="text-4xl font-serif font-bold text-gold mb-4">{member.name}</h4>
                     <p className="text-xs uppercase tracking-[0.3em] text-off-white/60 font-bold mb-6">{member.role}</p>
-                    <p className="text-off-white/60 leading-relaxed text-lg italic">"{member.description}"</p>
+                    <p className="text-off-white/60 leading-relaxed text-lg italic">"{getTeamMemberDescription(member.name, member.description)}"</p>
                   </div>
                 </motion.div>
               ))}
@@ -419,7 +461,7 @@ export default function LandingPage() {
                   </div>
                   <h4 className="text-xl font-serif font-bold text-gold mb-2">{member.name}</h4>
                   <p className="text-[10px] uppercase tracking-[0.2em] text-off-white/60 font-bold mb-4">{member.role}</p>
-                  <p className="text-off-white/30 text-xs leading-relaxed">{member.description}</p>
+                  <p className="text-off-white/30 text-xs leading-relaxed">{getTeamMemberDescription(member.name, member.description)}</p>
                 </motion.div>
               ))}
             </div>
@@ -453,7 +495,7 @@ export default function LandingPage() {
                   </div>
                   <h4 className="text-xl font-serif font-bold text-gold mb-2">{member.name}</h4>
                   <p className="text-[10px] uppercase tracking-[0.2em] text-off-white/60 font-bold mb-4">{member.role}</p>
-                  <p className="text-off-white/30 text-xs leading-relaxed">{member.description}</p>
+                  <p className="text-off-white/30 text-xs leading-relaxed">{getTeamMemberDescription(member.name, member.description)}</p>
                 </motion.div>
               ))}
             </div>
@@ -469,14 +511,14 @@ export default function LandingPage() {
               <p className="text-gold text-[11px] font-semibold uppercase tracking-[0.28em] mb-4">{t.booking.subtitle}</p>
               <h2 className="text-3xl md:text-4xl font-serif font-bold mb-6 leading-tight">{t.booking.title}</h2>
               <p className="text-off-white/55 text-base md:text-lg leading-relaxed mb-10">
-                Book your appointment to experience professional hair and prosthetic services. Our expert team is ready to help you achieve the look you desire.
+                {t.booking.description}
               </p>
               <div className="space-y-6">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center text-gold">
                     <Clock size={20} />
                   </div>
-                  <span className="text-off-white/80">Monday - Saturday: 09:00 - 22:00</span>
+                  <span className="text-off-white/80">{t.booking.hours}</span>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center text-gold">
@@ -507,28 +549,28 @@ export default function LandingPage() {
               <div className="w-14 h-14 rounded-xl bg-gold/10 flex items-center justify-center text-gold mx-auto mb-6">
                 <MapPin size={28} />
               </div>
-              <h4 className="text-xl font-bold mb-4">Location</h4>
+              <h4 className="text-xl font-bold mb-4">{t.contact.location}</h4>
               <p className="text-off-white/40 text-sm leading-relaxed">{t.contact.address}</p>
             </div>
             <div className="p-8 md:p-10 rounded-2xl bg-white/[0.03] border border-white/[0.06] text-center hover:border-gold/15 transition-colors">
               <div className="w-14 h-14 rounded-xl bg-gold/10 flex items-center justify-center text-gold mx-auto mb-6">
                 <Phone size={28} />
               </div>
-              <h4 className="text-xl font-bold mb-4">Phone</h4>
+              <h4 className="text-xl font-bold mb-4">{t.contact.platforms.phone}</h4>
               <a href={`tel:${t.contact.phone}`} className="text-gold hover:underline font-semibold text-lg">{t.contact.phone}</a>
             </div>
             <div className="p-8 md:p-10 rounded-2xl bg-white/[0.03] border border-white/[0.06] text-center hover:border-gold/15 transition-colors">
               <div className="w-14 h-14 rounded-xl bg-gold/10 flex items-center justify-center text-gold mx-auto mb-6">
                 <Mail size={28} />
               </div>
-              <h4 className="text-xl font-bold mb-4">Email</h4>
+              <h4 className="text-xl font-bold mb-4">{t.contact.platforms.email}</h4>
               <a href={`mailto:${t.contact.email}`} className="text-gold hover:underline font-semibold">{t.contact.email}</a>
             </div>
           </div>
 
           {/* Social Links */}
           <div className="mt-20 text-center">
-            <h3 className="text-2xl font-serif font-bold text-gold/40 uppercase tracking-[0.3em] mb-12">Follow Us</h3>
+            <h3 className="text-2xl font-serif font-bold text-gold/40 uppercase tracking-[0.3em] mb-12">{t.contact.followUs}</h3>
             <div className="flex flex-wrap gap-6 justify-center">
               <a 
                 href="https://www.instagram.com/ekolprotez" 
@@ -580,7 +622,7 @@ export default function LandingPage() {
               className="px-12 py-6 bg-[#25D366] text-white rounded-full font-bold uppercase tracking-widest hover:scale-105 transition-all flex items-center justify-center gap-3"
             >
               <MessageCircle size={24} />
-              Chat on WhatsApp
+              {t.footer.whatsapp}
             </a>
           </div>
         </div>
@@ -599,35 +641,35 @@ export default function LandingPage() {
                 <span className="text-xl font-serif font-bold tracking-tighter text-gold">EKOL PROTEZ</span>
               </div>
               <p className="text-off-white/30 text-xs leading-relaxed max-w-[200px]">
-                Professional hair and prosthetic services excellence
+                {t.footer.brand}
               </p>
             </div>
             
             {/* Services */}
             <div className="flex flex-col gap-6 items-center text-center md:items-start md:text-left">
-              <h4 className="text-[10px] uppercase tracking-widest text-gold font-bold">Services</h4>
+              <h4 className="text-[10px] uppercase tracking-widest text-gold font-bold">{t.footer.services}</h4>
               <div className="flex flex-col gap-4 text-[10px]">
-                <a href="#services" className="text-off-white/40 hover:text-gold transition-colors">Hair Cutting</a>
-                <a href="#services" className="text-off-white/40 hover:text-gold transition-colors">Beard Design</a>
-                <a href="#services" className="text-off-white/40 hover:text-gold transition-colors">Hair Prosthetics</a>
-                <a href="#services" className="text-off-white/40 hover:text-gold transition-colors">Style Consulting</a>
+                <a href="#services" className="text-off-white/40 hover:text-gold transition-colors">{t.services.list[0].title}</a>
+                <a href="#services" className="text-off-white/40 hover:text-gold transition-colors">{t.services.list[1].title}</a>
+                <a href="#services" className="text-off-white/40 hover:text-gold transition-colors">{t.services.list[2].title}</a>
+                <a href="#services" className="text-off-white/40 hover:text-gold transition-colors">{t.services.list[3].title}</a>
               </div>
             </div>
 
             {/* Quick Links */}
             <div className="flex flex-col gap-6 items-center text-center md:items-start md:text-left">
-              <h4 className="text-[10px] uppercase tracking-widest text-gold font-bold">Quick Links</h4>
+              <h4 className="text-[10px] uppercase tracking-widest text-gold font-bold">{t.footer.quickLinks}</h4>
               <div className="flex flex-col gap-4 text-[10px]">
-                <a href="#about" className="text-off-white/40 hover:text-gold transition-colors">About</a>
-                <a href="#team" className="text-off-white/40 hover:text-gold transition-colors">Team</a>
-                <a href="#transformations" className="text-off-white/40 hover:text-gold transition-colors">Transformations</a>
-                <a href="#contact" className="text-off-white/40 hover:text-gold transition-colors">Contact</a>
+                <a href="#about" className="text-off-white/40 hover:text-gold transition-colors">{t.nav.about}</a>
+                <a href="#team" className="text-off-white/40 hover:text-gold transition-colors">{t.nav.team}</a>
+                <a href="#transformations" className="text-off-white/40 hover:text-gold transition-colors">{t.nav.transformations}</a>
+                <a href="#contact" className="text-off-white/40 hover:text-gold transition-colors">{t.nav.contact}</a>
               </div>
             </div>
 
             {/* Social */}
             <div className="flex flex-col gap-6 items-center text-center md:items-start md:text-left">
-              <h4 className="text-[10px] uppercase tracking-widest text-gold font-bold">Follow</h4>
+              <h4 className="text-[10px] uppercase tracking-widest text-gold font-bold">{t.footer.social}</h4>
               <div className="flex flex-wrap gap-3 justify-center md:justify-start">
                 <a href="https://instagram.com/ekolprotez" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-off-white/40 hover:text-gold text-[10px]">IG</a>
                 <a href="https://facebook.com/ekolprotez" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-off-white/40 hover:text-gold text-[10px]">FB</a>

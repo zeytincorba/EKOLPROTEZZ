@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Mail, Lock, UserPlus, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { authClient } from '../lib/cloudbase';
+import { authClient, isCloudbaseConfigured, cloudbaseConfigError } from '../lib/cloudbase';
 
 const getAuthErrorMessage = (message: string) => {
   if (/api.*key|invalid.*key|invalid.*api|missing.*key/i.test(message)) {
     return 'CloudBase auth is not configured correctly. Please set VITE_TCB_ENV_ID in .env.';
+  }
+  if (/INVALID_ENV|env check invalid|Param Invalid/i.test(message)) {
+    return 'Invalid Tencent CloudBase environment ID. Verify VITE_TCB_ENV_ID in your .env file and confirm the environment exists in CloudBase.';
   }
   if (/already exists|duplicate|email/i.test(message)) {
     return 'This email is already registered. Please sign in instead.';
@@ -25,12 +28,17 @@ export default function Register() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const navigate = useNavigate();
+  const isConfigured = isCloudbaseConfigured;
+  const configMessage = cloudbaseConfigError || 'CloudBase auth is not configured. Please set VITE_TCB_ENV_ID in .env.';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
     setSuccess('');
+
+    const normalizedEmail = email.trim();
+    console.log('[Register] submit', { email: normalizedEmail });
 
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
@@ -44,19 +52,22 @@ export default function Register() {
       return;
     }
 
-    if (!authClient) {
-      setError('CloudBase auth is not configured. Please set VITE_TCB_ENV_ID.');
+    if (!isConfigured || !authClient) {
+      setError(`${configMessage} Reload the app after updating .env.`);
+      console.warn('[Register] auth client missing or misconfigured');
       setLoading(false);
       return;
     }
 
     try {
-      const signup = await authClient.signUp({ email, password });
+      const signup = await authClient.signUp({ email: normalizedEmail, password });
+      console.log('[Register] signUp response', signup);
       if (signup.error) {
         throw signup.error;
       }
 
-      const signin = await authClient.signInWithPassword({ email, password });
+      const signin = await authClient.signInWithPassword({ email: normalizedEmail, password });
+      console.log('[Register] signIn response', signin);
       if (signin.error) {
         throw signin.error;
       }
@@ -64,6 +75,7 @@ export default function Register() {
       setSuccess('Registration successful! Redirecting to admin panel...');
       setTimeout(() => navigate('/admin'), 1500);
     } catch (authError: any) {
+      console.error('[Register] auth failed', authError);
       setError(getAuthErrorMessage(authError?.message || authError?.code || String(authError)));
     } finally {
       setLoading(false);
@@ -82,6 +94,11 @@ export default function Register() {
           <p className="text-off-white/40 text-sm">Create your Ekol Protez management account</p>
         </div>
 
+        {!isConfigured && (
+          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs text-center">
+            {configMessage} Reload the app after updating <span className="font-semibold text-off-white">.env</span>.
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="relative">
             <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gold/50" size={18} />
@@ -92,6 +109,7 @@ export default function Register() {
               onChange={(e) => setEmail(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-6 py-4 focus:outline-none focus:border-gold/50 transition-colors"
               required
+              disabled={!isConfigured}
             />
           </div>
 
@@ -133,7 +151,7 @@ export default function Register() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !isConfigured}
             className="w-full py-4 bg-gold text-charcoal rounded-xl font-bold uppercase tracking-widest hover:bg-gold-light transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-6"
           >
             {loading ? 'Creating Account...' : (

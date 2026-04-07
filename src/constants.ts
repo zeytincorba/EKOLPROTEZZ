@@ -84,7 +84,12 @@ export const TRANSLATIONS = {
       title: "Biz Kimiz?",
       description: "Ekol Protez, Ali Ardıç liderliğinde Afyonkarahisar'da lüks saç protezi ve elit berberlik hizmetleri sunan öncü bir merkezdir. Türkiye'nin en çok konuşulan ve en çok izlenen saç protezi uzmanı Ali Ardıç, 60 dakikada özgüveninizi geri kazandırıyor. Uluslararası şampiyonlukları ve ödülleriyle saç protezi sanatını zirveye taşıyor.",
       experience: "Yılların Tecrübesi",
-      specialist: "Usta Uzman"
+      specialist: "Usta Uzman",
+      internationalAward: "Uluslararası",
+      awardWinner: "Ödül Sahibi",
+      clientsCount: "10bin+ Müşteri",
+      trustedExcellence: "Güvenilir Mükemmellik",
+      learnMore: "Daha Fazla Bilgi"
     },
     services: {
       title: "Hizmetlerimiz",
@@ -111,6 +116,8 @@ export const TRANSLATIONS = {
     booking: {
       title: "Randevu Sistemi",
       subtitle: "Hızlı ve Kolay Rezervasyon",
+      description: "Profesyonel saç ve protez hizmetlerini deneyimlemek için randevunuzu alın. Uzman ekibimiz istediğiniz görünümü elde etmenize yardımcı olmaya hazır.",
+      hours: "Pazartesi - Cumartesi: 09:00 - 22:00",
       fields: {
         name: "Adınız Soyadınız",
         phone: "Telefon Numaranız",
@@ -220,18 +227,25 @@ export const TRANSLATIONS = {
       facebook: "Facebook'ta Takip Et",
       tiktok: "TikTok'ta Takip Et",
       youtube: "YouTube'da Takip Et",
+      location: "Konum",
+      followUs: "Bizi Takip Edin",
       platforms: {
         instagram: "Instagram",
         facebook: "Facebook",
         whatsapp: "WhatsApp",
         tiktok: "TikTok",
-        youtube: "YouTube"
+        youtube: "YouTube",
+        phone: "Telefon",
+        email: "E-posta"
       }
     },
     footer: {
       rights: "Tüm Hakları Saklıdır.",
+      brand: "Profesyonel saç ve protez hizmetleri mükemmelliği",
+      services: "Hizmetler",
       quickLinks: "Hızlı Bağlantılar",
-      social: "Sosyal Medya"
+      social: "Sosyal Medya",
+      whatsapp: "WhatsApp'tan Yazın"
     }
   },
   en: {
@@ -253,7 +267,12 @@ export const TRANSLATIONS = {
       title: "Who Are We?",
       description: "Ekol Protez, led by Ali Ardıç, is a leading center in Afyonkarahisar offering luxury hair prosthesis and elite barbering services. As Turkey's most watched and talked-about specialist, Ali Ardıç restores your confidence in just 60 minutes. With international championships and awards, he brings the art of hair prosthesis to the top.",
       experience: "Years of Experience",
-      specialist: "Master Specialist"
+      specialist: "Master Specialist",
+      internationalAward: "International",
+      awardWinner: "Award Winner",
+      clientsCount: "10k+ Clients",
+      trustedExcellence: "Trusted Excellence",
+      learnMore: "Learn More"
     },
     services: {
       title: "Our Services",
@@ -422,7 +441,12 @@ export const TRANSLATIONS = {
       title: "Wer sind wir?",
       description: "Ekol Protez unter der Leitung von Ali Ardıç ist ein führendes Zentrum in Afyonkarahisar, das luxuriöse Haarprothesen und erstklassige Friseurdienstleistungen anbietet. Als meistgesehener Spezialist der Türkei stellt Ali Ardıç Ihr Vertrauen in nur 60 Minuten wieder her.",
       experience: "Jahre an Erfahrung",
-      specialist: "Meisterspezialist"
+      specialist: "Meisterspezialist",
+      internationalAward: "International",
+      awardWinner: "Preisträger",
+      clientsCount: "10k+ Kunden",
+      trustedExcellence: "Vertrauensvolle Exzellenz",
+      learnMore: "Mehr erfahren"
     },
     services: {
       title: "Unsere Leistungen",
@@ -581,7 +605,12 @@ export const TRANSLATIONS = {
       title: "Qui sommes-nous ?",
       description: "Ekol Protez, dirigé par Ali Ardıç, est un centre de premier plan à Afyonkarahisar offrant des prothèses capillaires de luxe et des services de coiffure d'élite. Ali Ardıç restaure votre confiance en seulement 60 minutes.",
       experience: "Années d'expérience",
-      specialist: "Maître spécialiste"
+      specialist: "Maître spécialiste",
+      internationalAward: "International",
+      awardWinner: "Lauréat de prix",
+      clientsCount: "10k+ Clients",
+      trustedExcellence: "Excellence de confiance",
+      learnMore: "En savoir plus"
     },
     services: {
       title: "Nos services",
@@ -740,7 +769,12 @@ export const TRANSLATIONS = {
       title: "من نحن؟",
       description: "إيكول بروتيز، بقيادة علي أرديتش، هو مركز رائد في أفيون قره حصار يقدم تعويضات شعر فاخرة وخدمات حلاقة متميزة. يستعيد علي أرديتش ثقتك في 60 دقيقة فقط.",
       experience: "سنوات من الخبرة",
-      specialist: "خبير رئيسي"
+      specialist: "خبير رئيسي",
+      internationalAward: "دولي",
+      awardWinner: "حائز على جائزة",
+      clientsCount: "10 ألف+ عميل",
+      trustedExcellence: "تميز موثوق",
+      learnMore: "اعرف المزيد"
     },
     services: {
       title: "خدماتنا",

@@ -32,6 +32,8 @@ EMAIL_SMTP_USER=your-smtp-user
 EMAIL_SMTP_PASS=your-smtp-password
 EMAIL_FROM="Ekol Protez <appointments@ekolprotez.com>"
 GEMINI_API_KEY=your-gemini-api-key
+VITE_TRTC_SDK_APP_ID=20035563
+VITE_TRTC_SDK_SECRET_KEY=504d9eaf004494797a9f8e00d3c77b3d6e59b88bd5ad2fa44e21bd9c8cefcffc
 ```
 
 ## 4. Initialize CloudBase Project
@@ -76,6 +78,7 @@ tcb framework deploy
 ```bash
 tcb functions deploy sendConfirmation
 tcb functions deploy processReminders
+tcb functions deploy generateUserSig
 ```
 
 ## 6. Scheduled Reminder Setup
@@ -97,7 +100,23 @@ Use CloudBase Timer Trigger to call `processReminders` every hour in the CloudBa
 - WhatsApp: `https://wa.me/905444527105`
 - Instagram / Facebook links should remain in the source and can be updated in `src/constants.ts`.
 
-## 9. COS File Storage
+## 9. TRTC Real-Time Communication Setup
+
+The application uses Tencent TRTC for real-time video/audio communication features.
+
+TRTC Configuration:
+- SDKAppID: 20035563
+- SDKSecretKey: 504d9eaf004494797a9f8e00d3c77b3d6e59b88bd5ad2fa44e21bd9c8cefcffc
+- Edition: Live Trial
+- Service Status: Enabled
+- Expiration: Apr 20, 2026 17:48:27 (UTC+06:00)
+- Auto-renewable: No
+
+Environment variables are set in `.env` as `VITE_TRTC_SDK_APP_ID` and `VITE_TRTC_SDK_SECRET_KEY`.
+
+Note: Ensure the TRTC service is enabled in your Tencent Cloud console and the credentials are kept secure.
+
+## 10. COS File Storage
 
 The repository includes `cloudfunctions/uploadToCos/index.js` to support Tencent COS uploads. Configure:
 
@@ -108,7 +127,7 @@ The repository includes `cloudfunctions/uploadToCos/index.js` to support Tencent
 
 Call the function from an admin or upload flow when you need to store user files.
 
-## 10. Practical Checklist
+## 11. Practical Checklist
 
 - [ ] `VITE_TCB_ENV_ID` configured
 - [ ] CloudBase project initialized
@@ -116,12 +135,14 @@ Call the function from an admin or upload flow when you need to store user files
 - [ ] `tcb framework deploy` succeeds
 - [ ] `sendConfirmation` deployed
 - [ ] `processReminders` deployed and scheduled
+- [ ] `generateUserSig` deployed
 - [ ] Domain DNS records updated
 - [ ] CloudBase auth admin login tested
 - [ ] Booking insertion tested
 - [ ] Confirmation email path verified
+- [ ] TRTC credentials configured
 
-## 10. Notes
+## 11. Notes
 
 - The project now targets Tencent CloudBase static hosting and serverless functions.
 - Existing Supabase usage has been replaced by CloudBase.

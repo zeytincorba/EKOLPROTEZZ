@@ -14,12 +14,27 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
   const common = TRANSLATIONS[lang].common;
 
   const getFriendlyErrorMessage = (error: any) => {
-    const message = error?.message || '';
+    const message = error?.message || String(error || '');
+
+    // Handle specific CloudBase errors
+    if (message.includes('scope') || message.includes('null')) {
+      return lang === 'tr'
+        ? 'Sistem yapılandırmasında bir sorun var. Lütfen WhatsApp üzerinden bize ulaşın: +90 544 452 71 05.'
+        : 'There is a problem with the service configuration. Please contact us via WhatsApp: +90 544 452 71 05.';
+    }
+
     if (/api.*key|invalid.*api|invalid.*key/i.test(message)) {
       return lang === 'tr'
         ? 'Sistem yapılandırmasında bir sorun var. Lütfen daha sonra tekrar deneyin veya WhatsApp üzerinden bize ulaşın: +90 544 452 71 05.'
         : 'There is a problem with the service configuration. Please try again later or contact us via WhatsApp: +90 544 452 71 05.';
     }
+
+    if (/network|connection|timeout/i.test(message)) {
+      return lang === 'tr'
+        ? 'İnternet bağlantınızda sorun var. Lütfen bağlantınızı kontrol edin ve tekrar deneyin.'
+        : 'Network connection issue. Please check your internet connection and try again.';
+    }
+
     return message || (lang === 'tr' ? 'Randevu kaydedilemedi. Lütfen tekrar deneyin.' : 'Failed to save booking. Please try again.');
   };
   
@@ -84,15 +99,36 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
         customer_email: formData.email,
         status: 'pending',
         reminder_sent: false,
+        created_at: new Date().toISOString(),
       };
 
-      const insertResult = await dbClient.collection('bookings').add(bookingData);
+      console.log('Submitting booking:', bookingData);
+
+      // Check if CloudBase is available before attempting database operations
+      if (!dbClient) {
+        console.warn('CloudBase database not available, falling back to WhatsApp booking');
+        throw new Error('CloudBase not configured');
+      }
+
+      let insertResult;
+      try {
+        insertResult = await dbClient.collection('bookings').add(bookingData);
+      } catch (dbErr: any) {
+        console.error('Database insertion error:', dbErr);
+        // If database operation fails, fall back to WhatsApp
+        throw new Error('Database operation failed');
+      }
+
+      console.log('Insert result:', insertResult);
+
       if (!insertResult || !(insertResult as any).id) {
         throw new Error('Booking insertion failed.');
       }
 
+      // Try to send confirmation email, but don't fail the booking if it doesn't work
       if (tcbApp) {
         try {
+          console.log('Attempting to send confirmation email...');
           await tcbApp.callFunction({
             name: 'sendConfirmation',
             data: {
@@ -105,8 +141,10 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
               lang,
             },
           });
-        } catch (emailErr) {
+          console.log('Confirmation email sent successfully');
+        } catch (emailErr: any) {
           console.warn('Could not send confirmation email:', emailErr);
+          // Don't show email error to user, just log it
         }
       }
 
@@ -114,7 +152,30 @@ export default function BookingSystem({ lang = 'tr' }: BookingSystemProps) {
       setStep(5);
     } catch (err: any) {
       console.error('Booking Error:', err);
-      setError(getFriendlyErrorMessage(err));
+
+      // If CloudBase operations fail, fall back to WhatsApp booking
+      const errorMessage = err?.message || '';
+      if (errorMessage.includes('CloudBase') || errorMessage.includes('Database') || errorMessage.includes('scope') || errorMessage.includes('null')) {
+        console.log('Falling back to WhatsApp booking due to CloudBase error');
+
+        const whatsappMessage = `${t.whatsapp.message}%0A%0A` +
+          `${t.whatsapp.specialist}: ${formData.barber}%0A` +
+          `${t.whatsapp.service}: ${formData.service}%0A` +
+          `${t.whatsapp.date}: ${formData.date}%0A` +
+          `${t.whatsapp.time}: ${formData.time}%0A` +
+          `${t.whatsapp.name}: ${formData.name}%0A` +
+          `${t.whatsapp.phone}: ${formData.phone}`;
+
+        window.open(`https://wa.me/905444527105?text=${whatsappMessage}`, '_blank');
+        setIsSuccess(true);
+        setStep(5);
+        setIsSubmitting(false);
+        return;
+      }
+
+      // For other errors, show the error message
+      const friendlyMessage = getFriendlyErrorMessage(err);
+      setError(friendlyMessage);
     } finally {
       setIsSubmitting(false);
     }
